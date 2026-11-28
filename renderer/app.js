@@ -269,7 +269,8 @@ function render() {
   const st = status();
   const name = A && A.name ? (/server/i.test(A.name) ? A.name : `${A.name} Server`) : 'ARK server';
   $('#name').firstChild.textContent = name; $('#name2').textContent = name;
-  $('#map').textContent = [cur().typeLabel || 'Game server', A && A.map ? pretty(A.map) : '', 'Private LAN'].filter(Boolean).join(' · ');
+  $('#gameType').textContent = cur().typeLabel || 'Game server';
+  $('#map').textContent = A && A.map ? `${pretty(A.map)} · Private LAN` : 'Private LAN';
   const busy = BUSY.has(st) || !!(A && (A.pending || A.operation));
   const dot = $('#dot');
   // green: online · orange: starting, shutting down or another action · red: offline or error · grey: not set up
