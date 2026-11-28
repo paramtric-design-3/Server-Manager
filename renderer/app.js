@@ -156,7 +156,10 @@ function renderSteps() {
   if (A.operation) refreshOpLog(op, A.opStarted);
   const now = Date.now();
   let countdown = null;
+  // only the step it is doing now, with the log of this run under it
+  const vis = track.idx >= 0 ? track.idx : 0;
   const html = list.map((k, i) => {
+    if (i !== vis) return '';
     let cls = 'todo', sub = '', detail = '', bar = null;
     if (track.idx < 0 && i === 0 && !A.operation) { cls = 'now'; sub = 'Asking the NAS…'; }
     else if (i < track.idx) {
@@ -175,14 +178,14 @@ function renderSteps() {
       }
       if (k === 'update' && A.detail) parts.push(A.detail);
       if (k === 'stop') parts.push('backup on stop runs now');
+      if (list.length > 1) parts.unshift(`Step ${i + 1} of ${list.length}`);
       sub = parts.join(' · ');
-      if (opLog.key.startsWith(`${op}|`) && opLog.lines.length) {
-        detail = `<button class="chev ${detailOpen ? 'open' : ''}" data-chev aria-label="${detailOpen ? 'Hide details' : 'Show details'}" aria-expanded="${detailOpen}">${I.chevron}</button>`
-          + (detailOpen ? `<div class="tlog">${opLog.lines.map(l => `<div><span>${esc(l.time)}</span>${esc(l.text)}</div>`).join('')}</div>` : '');
-      }
+    }
+    if (opLog.key.startsWith(`${op}|`) && opLog.lines.length) {
+      detail = `<div class="tlog">${opLog.lines.map(l => `<div><span>${esc(l.time)}</span>${esc(l.text)}</div>`).join('')}</div>`;
     }
     const barHtml = bar != null ? `<div class="tbar"><i style="width:${bar.toFixed(1)}%"></i></div>` : '';
-    return `<li class="${cls}"><span class="tdot"></span><div class="tbody">${''}<div class="ttitle">${esc(STEP_LABEL[k] || k)}${detail && detail.startsWith('<button') ? detail.slice(0, detail.indexOf('</button>') + 9) : ''}</div>${sub ? `<div class="tstat">${esc(sub)}</div>` : ''}${barHtml}${detail ? detail.slice(detail.indexOf('</button>') + 9) : ''}</div></li>`;
+    return `<li class="${cls}"><span class="tdot"></span><div class="tbody">${''}<div class="ttitle">${esc(STEP_LABEL[k] || k)}</div>${sub ? `<div class="tstat">${esc(sub)}</div>` : ''}${barHtml}${detail}</div></li>`;
   }).join('');
   // update in place: only the rows (and timers) that changed, so nothing flashes every second
   const tmp = document.createElement('ol'); tmp.innerHTML = html;
@@ -209,7 +212,6 @@ function renderSteps() {
   }
   return { op, countdown, left };
 }
-$('#steps').addEventListener('click', e => { if (e.target.closest('[data-chev]')) { detailOpen = !detailOpen; renderSteps(); } });
 // optional steps the NAS actually reported (so a skipped warning shows as skipped, not done)
 const seenSteps = new Map();
 function seen(k, i) { return (seenSteps.get(track.key) || new Set()).has(`${k}:${i}`); }
