@@ -173,8 +173,7 @@ function renderSteps() {
       else if (track.times[i]) {
         const so = now - track.times[i], typ = DUR.typical(k);
         parts.push(`${mmss(so)} so far`);
-        if (typ) { parts.push(so > typ * 1.25 ? `usually ${minutes(typ).replace('about ', '')}, taking longer` : `usually ${minutes(typ)}`); bar = Math.min(96, so / typ * 100); }
-        else if (['load', 'update', 'container', 'stop'].includes(k)) parts.push('measuring for next time');
+        if (typ) bar = Math.min(96, so / typ * 100);   // the estimate itself is on the card above
       }
       if (k === 'update' && A.detail) parts.push(A.detail);
       if (k === 'stop') parts.push('backup on stop runs now');
