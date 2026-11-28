@@ -181,7 +181,7 @@ function renderSteps() {
       if (list.length > 1) parts.unshift(`Step ${i + 1} of ${list.length}`);
       sub = parts.join(' · ');
     }
-    if (opLog.key.startsWith(`${op}|`) && opLog.lines.length) {
+    if (track.idx >= 0 && opLog.key.startsWith(`${op}|`) && opLog.lines.length) {   // only the log of the run the NAS confirmed, never the previous one
       detail = `<div class="tlog">${opLog.lines.map(l => `<div><span>${esc(l.time)}</span>${esc(l.text)}</div>`).join('')}</div>`;
     }
     const barHtml = bar != null ? `<div class="tbar"><i style="width:${bar.toFixed(1)}%"></i></div>` : '';
@@ -293,8 +293,10 @@ function render() {
   else if (A.conn !== 'ok') { msg.textContent = A.error || 'The NAS does not answer'; msg.classList.add('bad'); }
   else if (st === 'error') { msg.textContent = A.message || 'See the NAS log in Settings'; msg.classList.add('bad'); }
   else if (prog && prog.countdown != null) msg.innerHTML = `${prog.op === 'restart' ? 'Restarts' : 'Shuts down'} in <span class="countdown">${mmss(prog.countdown)}</span> · players have been warned`;
-  else if (prog && prog.left != null) msg.textContent = prog.left > 30000 ? `${A.message || 'Working'} · ready in ${minutes(prog.left)}` : `${A.message || 'Working'} · almost ready`;
-  else if (prog && A.opStarted) msg.textContent = `${A.message || 'Working'} · ${mmss(Date.now() - A.opStarted)} so far`;
+  // the step below already says what it is doing, so the card only gives the time for the whole run
+  else if (prog && prog.left != null) msg.textContent = prog.left > 30000 ? `Ready in ${minutes(prog.left)}` : 'Almost ready';
+  else if (prog && A.opStarted) msg.textContent = `${mmss(Date.now() - A.opStarted)} so far`;
+  else if (prog) msg.textContent = '';
   else if (busy && A.message) msg.textContent = A.message;
   else if (st === 'online' && A.auto && A.auto.shutdown && A.auto.idleSince && A.players === 0) {
     const left = Math.max(0, Math.ceil((A.auto.idleSince + A.auto.idleMinutes * 60000 - Date.now()) / 60000));
