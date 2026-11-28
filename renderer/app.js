@@ -512,7 +512,7 @@ function renderSettings() {
   $('#connToggle').textContent = connOpen ? 'Done' : 'Change';
   $('#joinRow').classList.toggle('hidden', !ok);
   if (document.activeElement !== $('#sshUser')) $('#sshUser').value = cur().sshUser || '';
-  $('#sshLine').textContent = cur().sshUser ? `SSH as ${cur().sshUser}` : 'SSH';
+  $('#sshLine').textContent = 'SSH';
   $('#logCard').classList.toggle('hidden', !ok);
   $('#keyState').textContent = st.hasKey ? 'Key created' : 'No key yet';
   $('#key').textContent = st.hasKey ? 'Copy NAS command' : 'Create key';
