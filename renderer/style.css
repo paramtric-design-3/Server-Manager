@@ -223,3 +223,11 @@ h1 { margin: 2px 0 1px; font-size: 24px; font-weight: 600; letter-spacing: -.01e
 /* one step at a time: no dot or line in front of it */
 .steps li { grid-template-columns: 1fr; }
 .steps li::before, .steps .tdot { display: none; }
+/* calm scrollbar in the NAS log: thin, rounded, no arrows, darker only while hovering */
+.log { padding-right: 10px; scrollbar-gutter: stable; }
+.log::-webkit-scrollbar { width: 6px; }
+.log::-webkit-scrollbar-button { display: none; height: 0; }
+.log::-webkit-scrollbar-track { background: transparent; }
+.log::-webkit-scrollbar-thumb { background: rgba(21, 21, 21, .14); border-radius: 3px; }
+.log:hover::-webkit-scrollbar-thumb { background: rgba(21, 21, 21, .28); }
+.log::-webkit-scrollbar-thumb:active { background: rgba(21, 21, 21, .4); }
