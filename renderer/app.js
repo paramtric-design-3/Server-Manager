@@ -6,6 +6,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 let A = null;              // state from the main process
+let modsHtml = '';         // the mod list on screen, so it is only redrawn when it changes
 // Servers: the list from Settings, the one on screen, and the latest state of each.
 let SERVERS = [], ACTIVE = '', STATES = {}, TYPES = [];
 let SET = { host: '', user: '' };      // the on-screen server's address and user
@@ -333,6 +334,22 @@ function render() {
   $('#savedSub').textContent = sub;
   $('#savedIcon').innerHTML = icon;
   $('#savedCheck').innerHTML = check;
+
+  // mods: what the NAS reports, in load order
+  const mods = A && A.mods, mc = $('#modsCard'), ml = $('#modsList');
+  mc.classList.toggle('none', !mods || !mods.length);
+  $('#modsIcon').innerHTML = I.puzzle;
+  if (!connected()) { $('#modsTitle').textContent = 'Mods'; $('#modsSub').textContent = '–'; }
+  else if (!mods) { $('#modsTitle').textContent = 'Mods'; $('#modsSub').textContent = 'The NAS does not report the mods yet'; }
+  else if (!mods.length) { $('#modsTitle').textContent = 'No mods loaded'; $('#modsSub').textContent = 'The server runs without mods'; }
+  else { $('#modsTitle').textContent = `${mods.length} ${mods.length === 1 ? 'mod' : 'mods'} loaded`; $('#modsSub').textContent = 'In load order'; }
+  ml.classList.toggle('hidden', !connected() || !mods || !mods.length);
+  const html = connected() && mods ? mods.map(m => `
+    <li class="prevrow" title="Workshop ID ${esc(m.id)}">
+      <span class="pt"><b>${esc(m.name || `Mod ${m.id}`)}</b></span>
+      <span class="pm">${m.installed ? `installed ${esc(new Date(m.installed).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }))}` : m.name ? esc(m.id) : ''}</span>
+    </li>`).join('') : '';
+  if (html !== modsHtml) { modsHtml = html; ml.innerHTML = html; }
 
   // dock
   document.querySelectorAll('.dbtn').forEach(b => {
