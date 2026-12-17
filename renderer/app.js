@@ -347,7 +347,7 @@ function render() {
   const html = connected() && mods ? mods.map(m => `
     <li class="prevrow" title="Workshop ID ${esc(m.id)}">
       <span class="pt"><b>${esc(m.name || `Mod ${m.id}`)}</b></span>
-      <span class="pm">${m.installed ? `installed ${esc(new Date(m.installed).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }))}` : m.name ? esc(m.id) : ''}</span>
+      <span class="pm">${m.installed ? `installed ${esc(new Date(m.installed).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' }))}` : 'not downloaded yet'}</span>
     </li>`).join('') : '';
   if (html !== modsHtml) { modsHtml = html; ml.innerHTML = html; }
 
