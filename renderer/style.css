@@ -135,6 +135,13 @@ h1 { margin: 2px 0 1px; font-size: 24px; font-weight: 600; letter-spacing: -.01e
 .scheck { width: 22px; height: 22px; color: var(--accent); flex: none; }
 .saved.bad .sicon, .saved.bad .scheck { color: var(--danger); }
 .saved.none .sicon, .saved.none .scheck { color: var(--text-2); }
+.mods { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; }
+.modshead { display: flex; align-items: center; gap: 14px; }
+.mods.none .sicon { color: var(--text-2); }
+.modlist { padding-left: 38px; }
+.modlist .prevrow { min-height: 36px; }
+.modlist .pt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modlist .pm { flex: none; }
 
 /* dock */
 .dock { margin-top: auto; display: grid; grid-template-columns: repeat(5, 1fr); align-items: end; padding: 14px 4px 2px; }

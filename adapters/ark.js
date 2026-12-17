@@ -37,6 +37,8 @@ class Ark {
     // the first server keeps the history file it had before servers became a list
     this.histFile = path.join(dir, id === 'ark-1' ? 'ark-history.json' : `history-${id}.json`);
     this.histAt = 0;                       // when the NAS history was last fetched
+    this.mods = null;                      // mods loaded on the server, in load order (null = unknown)
+    this.modsAt = 0;                       // when the mod list was last fetched
     this.logText = '';
     this.send = send;
     this.peek = peek || (() => {});
@@ -170,6 +172,7 @@ class Ark {
       this.conn = 'ok'; this.error = null;
       this.update(j);
       if (Date.now() - this.histAt > 5 * 60 * 1000) this.fetchHistory();
+      if (Date.now() - this.modsAt > 10 * 60 * 1000) this.fetchMods();
     } else {
       const e = (r.err || '').trim();
       if (/host key verification failed|REMOTE HOST IDENTIFICATION HAS CHANGED/i.test(e)) { this.conn = 'auth'; this.error = 'The NAS key changed. Check it again in Settings before you trust it.'; }
@@ -200,8 +203,11 @@ class Ark {
       while (this.history.length > 2 && this.history[1].t < cut) this.history.shift();
       this.saveHistory();
     }
+    // the mods can change with an update or a start: read them again
+    if (prev && (j.status === 'online') !== (prev.status === 'online')) this.modsAt = 0;
     // a finished operation reports its own result
     if (prev && num(j.seq) != null && (num(prev.seq) == null || j.seq > prev.seq)) {
+      this.modsAt = 0;
       const r = j.last_result;
       this.peek({ title: `${j.session_name || 'Server'} ${j.last_op}: ${r === 'ok' ? 'done' : r}`, sub: j.last_message || '' });
     } else if (prev && prev.status === 'online' && (j.status === 'offline' || j.status === 'error') && !j.op && !prev.op) {
@@ -225,6 +231,23 @@ class Ark {
         this.saveHistory(); this.emit();
       }
     } catch { /* keep the local history */ }
+  }
+  // The mods the server loads, in load order: { mods: [{ id, name, installed }] } from ark-ctl.
+  // Only digits for the id and plain text for the name reach the window.
+  async fetchMods() {
+    this.modsAt = Date.now();
+    const r = await this.ssh('mods', 20000);
+    let list = null;
+    try { list = JSON.parse((r.out || '').trim().split('\n').pop()).mods; } catch { /* not JSON */ }
+    this.mods = r.code === 0 && Array.isArray(list) ? list
+      .filter(m => m && /^\d{1,20}$/.test(String(m.id)))
+      .slice(0, 200)
+      .map(m => ({
+        id: String(m.id),
+        name: typeof m.name === 'string' ? m.name.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 120) : '',
+        installed: num(m.installed) != null ? m.installed * 1000 : time(m.installed),
+      })) : null;
+    this.emit();
   }
   async fetchLog() {
     if (this.conn !== 'ok') return '';
@@ -280,6 +303,7 @@ class Ark {
       name: j.session_name || '', map: j.map || '',
       auto: { shutdown: j.auto_shutdown === true, idleMinutes: num(j.idle_minutes) || 60, idleSince: time(j.idle_since), startAt: j.start_at || '', lastTick: time(j.last_tick) },
       history: this.history.slice(-400),
+      mods: this.mods,
       pending: this.pending ? this.pending.action : null,
     };
   }
